@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Carta para mi princesa — Sofía</title>
+  <style>
+    :root{--bg:#0f1221;--card:#11121a;--accent:#ff4d8b;--text:#f7f7fb}
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial}
+    body{background:linear-gradient(180deg,#071029 0%, #0f1221 60%);display:flex;align-items:center;justify-content:center;padding:30px;color:var(--text)}
+    .card{width:100%;max-width:760px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.12));border-radius:16px;padding:32px;box-shadow:0 8px 30px rgba(2,6,23,0.6);position:relative;overflow:hidden}
+    h1{margin:0 0 10px;font-size:28px;letter-spacing:0.4px}
+    p.letra{line-height:1.6;font-size:16px;color:rgba(247,247,251,0.92)}
+    p.small{color:rgba(247,247,251,0.6);font-size:13px;margin-top:14px}
+
+    .controls{display:flex;gap:12px;margin-top:22px}
+    button.btn{border:0;padding:12px 16px;border-radius:12px;font-weight:600;cursor:pointer;backdrop-filter:blur(4px);box-shadow:0 6px 18px rgba(0,0,0,0.35)}
+    .btn--pink{background:linear-gradient(90deg,#ff7bb0,#ff4d8b);color:white}
+    .btn--glass{background:rgba(255,255,255,0.03);color:var(--text);border:1px solid rgba(255,255,255,0.04)}
+
+    /* zona donde aparecen los corazones */
+    .sky{position:absolute;inset:0;pointer-events:none}
+    .message-big{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;opacity:0;transform:translateY(10px) scale(0.98);transition:all .6s cubic-bezier(.2,.9,.3,1);text-shadow:0 6px 30px rgba(207,24,86,0.12)}
+    .message-big.show{opacity:1;transform:translateY(0) scale(1)}
+
+    .footer{display:flex;justify-content:space-between;align-items:center;margin-top:26px;color:rgba(247,247,251,0.55);font-size:13px}
+
+    /* estilo poético */
+    .epigraph{font-style:italic;color:rgba(247,247,251,0.75);margin-bottom:14px}
+
+    /* corazones */
+    .heart{position:absolute;width:22px;height:22px;transform:translate(-50%,-50%) rotate(-45deg);}
+    .heart:before,.heart:after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:var(--accent)}
+    .heart:before{top:-11px;left:0}
+    .heart:after{left:11px;top:0}
+
+    @keyframes floatUp{
+      0%{transform:translateY(0) scale(0.9) rotate(-15deg);opacity:1}
+      100%{transform:translateY(-320px) scale(1.2) rotate(12deg);opacity:0}
+    }
+  </style>
+</head>
+<body>
+  <div class="card" role="main">
+    <div class="epigraph">A la única que mis ojos buscan, a la única que gobierna mis sueños.</div>
+    <h1>Para mi princesa — Sofía</h1>
+    <p class="letra">
+      Sofía — mi vida se explica en tus gestos y en la calma de tu nombre. Eres la única en mi mundo: la única que deseo, la única a quien miro cuando mi día necesita luz, la única con quien quiero compartir todo lo profundo que late en mí.
+      No hay nadie más que importe. Eres la mejor cosa que me ha pasado — un regalo suave, un mañana prometido. Te amo con todo mi corazón.
+    </p>
+
+    <p class="small">Esta carta vive en la web para que la visites cuando quieras; así, cada latido queda guardado entre líneas y animaciones.</p>
+
+    <div class="controls" aria-hidden="false">
+      <button id="btn-amor" class="btn btn--pink">Te amo con todo mi corazón princesa</button>
+      <button id="btn-siempre" class="btn btn--glass">Siempre contigo</button>
+    </div>
+
+    <div class="footer"> 
+      <div>Con cariño, tu príncipe — <strong>Frank</strong></div>
+      <div id="counter">0 corazones</div>
+    </div>
+
+    <div class="sky" id="sky" aria-hidden="true"></div>
+    <div class="message-big" id="message">Sofía — el amor de mi vida</div>
+  </div>
+
+  <script>
+    // Referencias
+    const btn = document.getElementById('btn-amor');
+    const btn2 = document.getElementById('btn-siempre');
+    const sky = document.getElementById('sky');
+    const counter = document.getElementById('counter');
+    const message = document.getElementById('message');
+    let hearts = 0;
+
+    function makeHeart(x,y,delay,scale){
+      const el = document.createElement('div');
+      el.className = 'heart';
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      el.style.opacity = 0;
+      el.style.transform += ' scale(' + (scale||1) + ')';
+      sky.appendChild(el);
+
+      // fuerza random para la animación
+      const dur = 1400 + Math.floor(Math.random()*1200);
+      const drift = (Math.random()-0.5)*120;
+      el.animate([
+        {transform: 'translateY(0) rotate(-45deg) scale(' + (scale||1) + ')', opacity: 1},
+        {transform: 'translateY(-320px) translateX(' + drift + 'px) rotate(20deg) scale(' + (1.15*(scale||1)) + ')', opacity: 0}
+      ],{duration:dur, easing:'cubic-bezier(.2,.9,.3,1)', delay:delay});
+
+      // remueve despues
+      setTimeout(()=>{el.remove();}, dur + (delay||0) + 50);
+    }
+
+    function burstHearts(amount){
+      const rect = document.querySelector('.card').getBoundingClientRect();
+      for(let i=0;i<amount;i++){
+        const x = Math.random()*rect.width;
+        const y = rect.height - 30 - Math.random()*60;
+        const delay = Math.floor(Math.random()*180);
+        const scale = 0.9 + Math.random()*0.9;
+        makeHeart(x,y,delay,scale);
+        hearts++;
+      }
+      counter.textContent = hearts + (hearts===1? ' corazón' : ' corazones');
+    }
+
+    btn.addEventListener('click', ()=>{
+      // animación principal: muchos corazones y mostrar mensaje
+      burstHearts(28);
+      // pequeña repetición para dar volumen
+      setTimeout(()=>burstHearts(14), 350);
+      message.classList.add('show');
+      // efecto de pulso en el mensaje
+      message.animate([
+        {transform: 'scale(.98)', opacity:0.95},
+        {transform: 'scale(1.04)', opacity:1},
+        {transform: 'scale(1)', opacity:1}
+      ],{duration:800, easing:'ease-out'});
+    });
+
+    btn2.addEventListener('click', ()=>{
+      // opción secundaria: lluvia suave y brillo
+      burstHearts(12);
+      message.classList.remove('show');
+      // breve resplandor en la carta
+      document.querySelector('.card').animate([
+        {boxShadow: '0 8px 30px rgba(2,6,23,0.6)'},
+        {boxShadow: '0 18px 60px rgba(255,77,139,0.12)'}
+      ],{duration:700, direction:'alternate', iterations:2});
+    });
+
+    // accesibilidad: activar con Enter/Space
+    [btn, btn2].forEach(b=>b.addEventListener('keydown', e=>{if(e.key==='Enter' || e.key===' ') b.click()}));
+
+    // conteo inicial
+    counter.textContent = '0 corazones';
+  </script>
+</body>
+</html>
